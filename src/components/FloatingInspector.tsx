@@ -2,11 +2,14 @@ import React, { useState } from "react";
 import {
   Bot,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Code2,
   Copy,
   Download,
   ExternalLink,
   Loader2,
+  MapPin,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
@@ -37,9 +40,12 @@ export const FloatingInspector: React.FC<FloatingInspectorProps> = ({
   onUpdateSettings,
   onPurchaseCompleted,
 }) => {
-  const [tab, setTab] = useState<"x402" | "stage" | "api">("x402");
+  const [tab, setTab] = useState<"buy" | "view" | "api">("buy");
+  const [agentOpen, setAgentOpen] = useState(false);
   const [maxBudgetUsd, setMaxBudgetUsd] = useState<number>(0.25);
-  const [busyMode, setBusyMode] = useState<"human-demo" | "ai-agent" | null>(null);
+  const [busyMode, setBusyMode] = useState<"human-demo" | "ai-agent" | null>(
+    null
+  );
   const [result, setResult] = useState<PurchaseResponse | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -60,13 +66,16 @@ export const FloatingInspector: React.FC<FloatingInspectorProps> = ({
     setBusyMode(mode);
     setResult(null);
     try {
+      const effectiveBudget =
+        mode === "human-demo" ? Math.max(asset.priceUsd + 1, 5) : maxBudgetUsd;
+
       const res = await fetch("/api/demo/purchase", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           assetId: asset.id,
           mode,
-          maxBudgetUsd,
+          maxBudgetUsd: effectiveBudget,
         }),
       });
       const data = (await res.json()) as PurchaseResponse;
@@ -123,29 +132,29 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
           {asset.description}
         </p>
 
-        {/* Inspector Tab Switcher (Presets-style pills) */}
+        {/* Clean 3-Tab Switcher */}
         <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/[0.06] mt-4">
           <button
-            onClick={() => setTab("x402")}
+            onClick={() => setTab("buy")}
             className={`py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              tab === "x402"
+              tab === "buy"
                 ? "bg-[#2563EB] text-white shadow-sm"
                 : "text-white/60 hover:text-white"
             }`}
           >
             <Zap className="w-3.5 h-3.5" />
-            x402 Pay
+            Buy
           </button>
           <button
-            onClick={() => setTab("stage")}
+            onClick={() => setTab("view")}
             className={`py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              tab === "stage"
+              tab === "view"
                 ? "bg-[#2563EB] text-white shadow-sm"
                 : "text-white/60 hover:text-white"
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
-            Stage
+            3D View
           </button>
           <button
             onClick={() => setTab("api")}
@@ -156,21 +165,21 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
             }`}
           >
             <Code2 className="w-3.5 h-3.5" />
-            Agent API
+            API
           </button>
         </div>
       </div>
 
       {/* Tab Body */}
       <div className="p-5 flex-1 flex flex-col gap-4 overflow-y-auto">
-        {tab === "x402" && (
+        {tab === "buy" && (
           <>
-            {/* Price + Creator Payout Card */}
+            {/* Minimalist Price & Creator Card */}
             <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
-              <div className="flex items-end justify-between">
+              <div className="flex items-end justify-between gap-2">
                 <div>
                   <span className="text-[11px] font-mono uppercase tracking-wider text-white/45">
-                    Instant x402 Price
+                    Price
                   </span>
                   <div className="flex items-baseline gap-2 mt-0.5">
                     <span className="text-3xl font-bold font-display tracking-tight">
@@ -182,107 +191,119 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-mono">
-                    97% to Creator
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-mono font-medium">
+                    3% fee · ~5s
                   </span>
                   <div className="text-[11px] text-white/45 mt-1 font-mono">
-                    ~5s final · &lt;Rp1 fee
+                    97% to creator
                   </div>
                 </div>
               </div>
 
-              {/* Creator vs Web2 Comparison Bar */}
-              <div className="mt-3 pt-3 border-t border-white/10 space-y-2 text-[11px]">
-                <div className="flex items-center justify-between">
-                  <span className="text-white/65">
-                    {asset.creatorName} ({asset.creatorLocation}) keeps:
+              <div className="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-white/70">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-blue-400" />
+                  <span className="font-medium text-white">
+                    {asset.creatorName}
                   </span>
-                  <span className="font-mono font-semibold text-emerald-400">
-                    ${asset.fees.mesh402.creatorNetUsd.toFixed(3)} (97%)
-                  </span>
-                </div>
-                <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div className="h-full bg-emerald-400 rounded-full" style={{ width: "97%" }} />
-                </div>
-                <div className="flex items-center justify-between text-white/45">
-                  <span>Web2 + PayPal (Depok ↔ US):</span>
-                  <span className="font-mono line-through">
-                    ${asset.fees.web2.creatorNetUsd.toFixed(2)} ({asset.fees.web2.creatorPct}% · 14d)
-                  </span>
-                </div>
+                  <span className="text-white/45">· {asset.creatorLocation}</span>
+                </span>
+                <span className="font-mono text-[11px] text-white/45">
+                  {asset.fileSizeKb} KB .glb
+                </span>
               </div>
             </div>
 
-            {/* Spend Controls Slider (native @x402/core SpendControls!) */}
-            <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5">
-              <div className="flex items-center justify-between text-xs mb-2">
-                <span className="flex items-center gap-1.5 text-white/80 font-medium">
-                  <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-                  x402 Spend Guard Cap
-                </span>
-                <span
-                  className={`font-mono font-semibold ${
-                    maxBudgetUsd < asset.priceUsd
-                      ? "text-amber-400"
-                      : "text-blue-300"
-                  }`}
-                >
-                  Max ${maxBudgetUsd.toFixed(2)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0.02}
-                max={0.5}
-                step={0.01}
-                value={maxBudgetUsd}
-                onChange={(e) => setMaxBudgetUsd(Number(e.target.value))}
-                className="w-full inspector-slider"
-              />
-              <div className="flex justify-between text-[10px] font-mono text-white/40 mt-1.5">
-                <span>$0.02 (test block)</span>
-                <span>$0.25</span>
-                <span>$0.50</span>
-              </div>
-            </div>
+            {/* Primary Human Checkout CTA */}
+            <button
+              disabled={busyMode !== null}
+              onClick={() => runPurchase("human-demo")}
+              className="w-full py-3 px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_10px_25px_rgba(37,99,235,0.35)]"
+            >
+              {busyMode === "human-demo" ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Settling on Stellar Testnet...
+                </>
+              ) : (
+                <>
+                  <Wallet className="w-4 h-4" />
+                  Buy &amp; Download (${asset.priceUsd.toFixed(2)})
+                </>
+              )}
+            </button>
 
-            {/* Dual Action CTAs: Human Checkout & Autonomous AI Agent */}
-            <div className="grid grid-cols-1 gap-2.5">
+            {/* Collapsible AI Agent Mode + Spend Guard Cap */}
+            <div className="rounded-2xl bg-white/[0.03] border border-white/10 overflow-hidden">
               <button
-                disabled={busyMode !== null}
-                onClick={() => runPurchase("human-demo")}
-                className="w-full py-3 px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_10px_25px_rgba(37,99,235,0.35)]"
+                type="button"
+                onClick={() => setAgentOpen((v) => !v)}
+                className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-medium text-white/80 hover:bg-white/[0.04] transition-colors cursor-pointer"
               >
-                {busyMode === "human-demo" ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Settling on Stellar Testnet...
-                  </>
+                <span className="flex items-center gap-2">
+                  <Bot className="w-3.5 h-3.5 text-emerald-400" />
+                  Test as AI Agent (x402 + Spend Guard)
+                </span>
+                {agentOpen ? (
+                  <ChevronUp className="w-4 h-4 text-white/45" />
                 ) : (
-                  <>
-                    <Wallet className="w-4 h-4" />
-                    Buy &amp; Unlock GLB (${asset.priceUsd.toFixed(2)} via x402)
-                  </>
+                  <ChevronDown className="w-4 h-4 text-white/45" />
                 )}
               </button>
 
-              <button
-                disabled={busyMode !== null}
-                onClick={() => runPurchase("ai-agent")}
-                className="w-full py-2.5 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 disabled:opacity-50 text-white font-medium text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
-              >
-                {busyMode === "ai-agent" ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    AI Agent negotiating HTTP 402...
-                  </>
-                ) : (
-                  <>
-                    <Bot className="w-3.5 h-3.5 text-emerald-400" />
-                    Run Autonomous AI Agent Purchase
-                  </>
-                )}
-              </button>
+              {agentOpen && (
+                <div className="px-3.5 pb-3.5 pt-1 space-y-3 border-t border-white/10">
+                  <div>
+                    <div className="flex items-center justify-between text-xs mb-2 mt-2">
+                      <span className="flex items-center gap-1.5 text-white/75">
+                        <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
+                        Agent Budget Cap
+                      </span>
+                      <span
+                        className={`font-mono font-semibold ${
+                          maxBudgetUsd < asset.priceUsd
+                            ? "text-amber-400"
+                            : "text-blue-300"
+                        }`}
+                      >
+                        Max ${maxBudgetUsd.toFixed(2)}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.02}
+                      max={0.5}
+                      step={0.01}
+                      value={maxBudgetUsd}
+                      onChange={(e) => setMaxBudgetUsd(Number(e.target.value))}
+                      className="w-full inspector-slider"
+                    />
+                    <div className="flex justify-between text-[10px] font-mono text-white/40 mt-1">
+                      <span>$0.02 (test block)</span>
+                      <span>$0.25</span>
+                      <span>$0.50</span>
+                    </div>
+                  </div>
+
+                  <button
+                    disabled={busyMode !== null}
+                    onClick={() => runPurchase("ai-agent")}
+                    className="w-full py-2.5 px-4 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 disabled:opacity-50 text-white font-medium text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  >
+                    {busyMode === "ai-agent" ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        AI Agent negotiating HTTP 402...
+                      </>
+                    ) : (
+                      <>
+                        <Bot className="w-3.5 h-3.5 text-emerald-400" />
+                        Simulate AI Agent Purchase
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Live x402 Protocol Terminal Trace */}
@@ -290,7 +311,7 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
               <div className="rounded-2xl bg-black/55 border border-white/10 p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-mono uppercase tracking-wider text-white/60">
-                    Live x402 Protocol Trace
+                    x402 Settlement Trace
                   </span>
                   {result.success ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-400">
@@ -305,27 +326,26 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
                   )}
                 </div>
 
-                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
                   {result.trace.map((step) => (
                     <div
                       key={step.step}
                       className="text-[11px] font-mono leading-relaxed border-l-2 pl-2.5 border-white/15"
                     >
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`font-semibold ${
-                            step.status === "402"
-                              ? "text-amber-300"
-                              : step.status === "settled" || step.status === "success"
-                              ? "text-emerald-400"
-                              : step.status === "blocked"
-                              ? "text-rose-400"
-                              : "text-blue-300"
-                          }`}
-                        >
-                          [{step.step}] {step.label}
-                        </span>
-                      </div>
+                      <span
+                        className={`font-semibold ${
+                          step.status === "402"
+                            ? "text-amber-300"
+                            : step.status === "settled" ||
+                              step.status === "success"
+                            ? "text-emerald-400"
+                            : step.status === "blocked"
+                            ? "text-rose-400"
+                            : "text-blue-300"
+                        }`}
+                      >
+                        [{step.step}] {step.label}
+                      </span>
                       <div className="text-white/60 break-all">{step.detail}</div>
                     </div>
                   ))}
@@ -345,7 +365,8 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
                         className="w-full py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-[#07130e] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
                       >
                         <Download className="w-3.5 h-3.5" />
-                        Download {asset.filename} ({((result.downloadedBytes || 0) / 1024).toFixed(1)} KB)
+                        Download {asset.filename} (
+                        {((result.downloadedBytes || 0) / 1024).toFixed(1)} KB)
                       </a>
                     )}
                     {result.explorerUrl && (
@@ -366,9 +387,8 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
           </>
         )}
 
-        {tab === "stage" && (
+        {tab === "view" && (
           <div className="space-y-4">
-            {/* Backdrop Preset Pills */}
             <div>
               <label className="text-[11px] font-mono uppercase tracking-wider text-white/45 block mb-2">
                 Studio Backdrop
@@ -396,7 +416,6 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
               </div>
             </div>
 
-            {/* Sliders */}
             <div className="space-y-3.5 pt-1">
               <div>
                 <div className="flex justify-between text-xs mb-1.5">
@@ -439,10 +458,11 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
               </div>
             </div>
 
-            {/* Toggles */}
             <div className="space-y-2.5 pt-1">
               <label className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/10 cursor-pointer">
-                <span className="text-xs text-white/80">Auto-Rotate Turntable</span>
+                <span className="text-xs text-white/80">
+                  Auto-Rotate Turntable
+                </span>
                 <input
                   type="checkbox"
                   checked={settings.autoRotate}
@@ -454,7 +474,9 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
               </label>
 
               <label className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/10 cursor-pointer">
-                <span className="text-xs text-white/80">Inspect Wireframe Mesh</span>
+                <span className="text-xs text-white/80">
+                  Inspect Wireframe Mesh
+                </span>
                 <input
                   type="checkbox"
                   checked={settings.wireframe}
@@ -497,7 +519,8 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
               <div className="text-[11px] text-white/55">
                 Payout Address:{" "}
                 <span className="font-mono text-white/85">
-                  {asset.creatorAddress.slice(0, 12)}...{asset.creatorAddress.slice(-6)}
+                  {asset.creatorAddress.slice(0, 12)}...
+                  {asset.creatorAddress.slice(-6)}
                 </span>
               </div>
             </div>
@@ -526,10 +549,15 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
         )}
       </div>
 
-      {/* Footer Wallet Telemetry */}
-      <div className="px-5 py-3 bg-black/40 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/50">
-        <span>Buyer Testnet: {health?.wallets.buyer.xlm || "..."} XLM</span>
-        <span>Creator: {health?.wallets.creator.xlm || "..."} XLM</span>
+      {/* Footer: Clearly Labeled Demo Testnet Balances */}
+      <div className="px-5 py-3 bg-black/40 border-t border-white/10 space-y-1">
+        <div className="text-[9px] font-mono uppercase tracking-widest text-white/35">
+          Testnet Demo Wallets (Live Balances)
+        </div>
+        <div className="flex items-center justify-between text-[11px] font-mono text-white/60">
+          <span>Buyer: {health?.wallets.buyer.xlm || "..."} XLM</span>
+          <span>Creator: {health?.wallets.creator.xlm || "..."} XLM</span>
+        </div>
       </div>
     </aside>
   );

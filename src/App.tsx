@@ -1,4 +1,3 @@
-import React, { useCallback, useEffect, useState } from "react";
 import {
   Bot,
   Box,
@@ -8,16 +7,17 @@ import {
   Sparkles,
   Wallet,
 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { FloatingInspector } from "./components/FloatingInspector";
+import { FolderCatalog } from "./components/FolderCatalog";
+import { StudioStage3D } from "./components/StudioStage3D";
+import { UploadModal } from "./components/UploadModal";
 import type {
   Asset3D,
   HealthInfo,
   PurchaseReceipt,
   StageSettings,
 } from "./types";
-import { StudioStage3D } from "./components/StudioStage3D";
-import { FloatingInspector } from "./components/FloatingInspector";
-import { FolderCatalog } from "./components/FolderCatalog";
-import { UploadModal } from "./components/UploadModal";
 
 export default function App() {
   const [health, setHealth] = useState<HealthInfo | null>(null);
@@ -53,7 +53,7 @@ export default function App() {
       setActiveAsset((prev) => {
         if (prev) {
           const refreshed = (aData.assets || []).find(
-            (x: Asset3D) => x.id === prev.id
+            (x: Asset3D) => x.id === prev.id,
           );
           if (refreshed) return refreshed;
         }
@@ -127,7 +127,8 @@ export default function App() {
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-black/10 text-[11px] font-mono text-black/75 mb-3">
                 <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
-                Stellar Hacks: Full Orbit · HTTP 402 Pay-Per-Download 3D Marketplace
+                Stellar Hacks: Full Orbit · HTTP 402 Pay-Per-Download 3D
+                Marketplace
               </div>
               <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08] max-w-3xl">
                 Sell 3D models globally.{" "}
@@ -135,8 +136,10 @@ export default function App() {
               </h1>
             </div>
             <p className="text-xs sm:text-sm text-black/60 max-w-md leading-relaxed">
-              No accounts, no credit cards, no 35% marketplace + PayPal cuts. Preview PBR <code className="font-mono text-xs">.glb</code> assets live, then unlock via{" "}
-              <strong className="text-black">Stellar x402</strong> — built for both human creators and autonomous AI agents.
+              A direct marketplace for 3D digital assets — no heavy cuts, just a
+              small 3% fee per transaction. Preview live and unlock via{" "}
+              <strong className="text-black">Stellar x402</strong> from your
+              browser or AI agent.
             </p>
           </div>
 
@@ -196,7 +199,9 @@ export default function App() {
               </p>
               <p className="text-xs text-black/50 mt-1">
                 Click <strong>Buy &amp; Unlock GLB</strong> or{" "}
-                <strong>Run Autonomous AI Agent Purchase</strong> in the Floating Inspector above to settle your first live Stellar Testnet x402 transaction!
+                <strong>Run Autonomous AI Agent Purchase</strong> in the
+                Floating Inspector above to settle your first live Stellar
+                Testnet x402 transaction!
               </p>
             </div>
           ) : (
@@ -215,7 +220,9 @@ export default function App() {
                   <tbody className="divide-y divide-black/8">
                     {receipts.map((r) => (
                       <tr key={r.id} className="hover:bg-black/[0.015]">
-                        <td className="py-3.5 px-5 font-semibold">{r.assetTitle}</td>
+                        <td className="py-3.5 px-5 font-semibold">
+                          {r.assetTitle}
+                        </td>
                         <td className="py-3.5 px-4">
                           <span
                             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold ${
