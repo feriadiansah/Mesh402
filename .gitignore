@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-server
+.env
+.env.local
+uploads/custom-*
+downloads
+data/receipts.json
+*.log
+.DS_Store
