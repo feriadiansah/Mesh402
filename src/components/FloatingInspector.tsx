@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Bot,
   CheckCircle2,
@@ -47,7 +47,20 @@ export const FloatingInspector: React.FC<FloatingInspectorProps> = ({
     null
   );
   const [result, setResult] = useState<PurchaseResponse | null>(null);
+  const [toast, setToast] = useState<{ kind: "success" | "blocked" | "error"; message: string } | null>(null);
   const [copied, setCopied] = useState(false);
+
+  // Clear previous trace when user switches to a different 3D asset
+  useEffect(() => {
+    setResult(null);
+  }, [asset?.id]);
+
+  // Auto-dismiss top toast after 5 seconds
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 5000);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   if (!asset) {
     return (
@@ -82,6 +95,29 @@ export const FloatingInspector: React.FC<FloatingInspectorProps> = ({
       setResult(data);
       if (data.success) {
         onPurchaseCompleted();
+        setToast({
+          kind: "success",
+          message: `Settled on Stellar Testnet! ${asset.filename} unlocked.`,
+        });
+        // Automatically trigger browser .glb download for human checkout
+        if (mode === "human-demo" && data.downloadUrl) {
+          const link = document.createElement("a");
+          link.href = data.downloadUrl;
+          link.download = asset.filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }
+      } else if (data.blockedByBudget) {
+        setToast({
+          kind: "blocked",
+          message: `Blocked by Spend Guard: $${asset.priceUsd.toFixed(2)} exceeds Max $${maxBudgetUsd.toFixed(2)}.`,
+        });
+      } else {
+        setToast({
+          kind: "error",
+          message: data.error || "Settlement failed.",
+        });
       }
     } catch (err: any) {
       setResult({
@@ -108,6 +144,25 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
 
   return (
     <aside className="rounded-[28px] bg-[#121215] text-white border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.22)] flex flex-col overflow-hidden">
+      {/* Floating Toast Notification */}
+      {toast && (
+        <div
+          className={`fixed top-20 right-6 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-2xl border text-xs font-medium flex items-center gap-2.5 animate-bounce ${
+            toast.kind === "success"
+              ? "bg-emerald-500 text-[#05180f] border-emerald-300"
+              : toast.kind === "blocked"
+              ? "bg-amber-400 text-[#1a1304] border-amber-200"
+              : "bg-rose-500 text-white border-rose-300"
+          }`}
+        >
+          {toast.kind === "success" ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          ) : (
+            <ShieldAlert className="w-4 h-4 shrink-0" />
+          )}
+          <span>{toast.message}</span>
+        </div>
+      )}
       {/* Top Inspector Header */}
       <div className="px-5 pt-5 pb-4 border-b border-white/10">
         <div className="flex items-center justify-between gap-2">
