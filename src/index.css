@@ -70,3 +70,80 @@ input[type="range"].inspector-slider::-moz-range-thumb {
 .folder-tab-notch {
   border-radius: 14px 14px 0 0;
 }
+
+/* Kinetic saas.wave-style Launch Reel keyframes */
+@keyframes reelSpringIn {
+  0% {
+    opacity: 0;
+    transform: translateY(36px) scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes reelCardPopLeft {
+  0% {
+    opacity: 0;
+    transform: perspective(1100px) rotateY(22deg) rotateX(10deg) translateX(-48px) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1100px) rotateY(10deg) rotateX(4deg) translateX(0) scale(1);
+  }
+}
+
+@keyframes reelCardPopRight {
+  0% {
+    opacity: 0;
+    transform: perspective(1100px) rotateY(-22deg) rotateX(10deg) translateX(48px) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1100px) rotateY(-10deg) rotateX(4deg) translateX(0) scale(1);
+  }
+}
+
+@keyframes reelFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes reelIrisReveal {
+  0% {
+    clip-path: circle(0% at 50% 50%);
+  }
+  100% {
+    clip-path: circle(140% at 50% 50%);
+  }
+}
+
+.reel-spring {
+  animation: reelSpringIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reel-pop-left {
+  animation: reelCardPopLeft 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reel-pop-right {
+  animation: reelCardPopRight 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reel-float {
+  animation: reelFloat 3.6s ease-in-out infinite;
+}
+
+.reel-iris {
+  animation: reelIrisReveal 0.85s cubic-bezier(0.77, 0, 0.175, 1) both;
+}

@@ -4,6 +4,7 @@ import {
   Bot,
   Box,
   ExternalLink,
+  Play,
   Plus,
   Receipt,
   Sparkles,
@@ -12,6 +13,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { FloatingInspector } from "./components/FloatingInspector";
 import { FolderCatalog } from "./components/FolderCatalog";
+import { LaunchReel } from "./components/LaunchReel";
 import { StudioStage3D } from "./components/StudioStage3D";
 import { UploadModal } from "./components/UploadModal";
 import type {
@@ -32,6 +34,9 @@ export default function App() {
   const [activeAsset, setActiveAsset] = useState<Asset3D | null>(null);
   const [receipts, setReceipts] = useState<PurchaseReceipt[]>([]);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [reelOpen, setReelOpen] = useState(
+    () => new URLSearchParams(window.location.search).get("reel") === "1"
+  );
 
   // Dual Wallet Mode: "demo" (zero-friction Testnet wallet) vs "freighter" (browser extension)
   const [walletMode, setWalletMode] = useState<"demo" | "freighter">("demo");
@@ -190,6 +195,15 @@ export default function App() {
                   : "Freighter"}
               </button>
             </div>
+
+            <button
+              onClick={() => setReelOpen(true)}
+              className="px-3 py-2 rounded-full bg-white hover:bg-[#2563EB] hover:text-white text-[#111114] border border-black/10 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+              title="Watch 28s Cinematic Launch Reel"
+            >
+              <Play className="w-3 h-3 fill-current" />
+              <span className="hidden md:inline">Launch Reel</span>
+            </button>
 
             <button
               onClick={() => setUploadOpen(true)}
@@ -413,6 +427,8 @@ export default function App() {
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}
       />
+
+      <LaunchReel open={reelOpen} onClose={() => setReelOpen(false)} />
     </div>
   );
 }
