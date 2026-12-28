@@ -42,14 +42,28 @@ export interface PurchaseReceipt {
   timestamp: string;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), "data");
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const BUNDLED_UPLOADS_DIR = path.resolve(process.cwd(), "uploads");
+export const WRITABLE_UPLOADS_DIR = IS_VERCEL
+  ? path.join("/tmp", "mesh402-uploads")
+  : BUNDLED_UPLOADS_DIR;
+const DATA_DIR = IS_VERCEL
+  ? path.join("/tmp", "mesh402-data")
+  : path.resolve(process.cwd(), "data");
 const ASSETS_FILE = path.join(DATA_DIR, "assets.json");
 const RECEIPTS_FILE = path.join(DATA_DIR, "receipts.json");
-const UPLOADS_DIR = path.resolve(process.cwd(), "uploads");
+
+export function resolveUploadPath(filename: string): string | null {
+  const writableCandidate = path.join(WRITABLE_UPLOADS_DIR, filename);
+  if (fs.existsSync(writableCandidate)) return writableCandidate;
+  const bundledCandidate = path.join(BUNDLED_UPLOADS_DIR, filename);
+  if (fs.existsSync(bundledCandidate)) return bundledCandidate;
+  return null;
+}
 
 function getFileSizeKb(filename: string): number {
-  const full = path.join(UPLOADS_DIR, filename);
-  if (!fs.existsSync(full)) return 120;
+  const full = resolveUploadPath(filename);
+  if (!full) return 120;
   return Number((fs.statSync(full).size / 1024).toFixed(1));
 }
 
@@ -169,9 +183,33 @@ function buildSeedAssets(defaultCreatorAddress: string): Asset3D[] {
   ];
 }
 
+function buildInitialVerifiedReceipts(defaultCreatorAddress: string): PurchaseReceipt[] {
+  return [
+    {
+      id: "rcpt_verified_testnet_01",
+      assetId: "vintage-slr-camera",
+      assetTitle: "Vintage SLR Film Camera",
+      mode: "ai-agent",
+      priceUsd: 0.08,
+      tokenAmount: "0.80",
+      tokenSymbol: "XLM",
+      network: "stellar:testnet",
+      payer: "GABZRYTLPHPOKVFSFARY4WNA2LAYAGWDOD7LPRSQ5LF5ZGV4XBYOVOQD",
+      payTo: defaultCreatorAddress || "GC7RQJPS2BQHX3FKCFCY3RJIA3ZVVHWEKOSOIBJIO352SSLNT4QYI5BR",
+      txHash: "4665e2e0f4112937b4a411b3ba9872cc3c2ff499f0f8f3f626f9190c16c3038e",
+      explorerUrl:
+        "https://stellar.expert/explorer/testnet/tx/4665e2e0f4112937b4a411b3ba9872cc3c2ff499f0f8f3f626f9190c16c3038e",
+      creatorNetUsd: 0.0776,
+      platformFeeUsd: 0.0024,
+      web2SavedUsd: 0.0776,
+      timestamp: "2026-12-28T01:58:00.000Z",
+    },
+  ];
+}
+
 export function initStore(defaultCreatorAddress: string) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  fs.mkdirSync(WRITABLE_UPLOADS_DIR, { recursive: true });
 
   if (!fs.existsSync(ASSETS_FILE)) {
     const seeded = buildSeedAssets(defaultCreatorAddress);
@@ -192,7 +230,11 @@ export function initStore(defaultCreatorAddress: string) {
   }
 
   if (!fs.existsSync(RECEIPTS_FILE)) {
-    fs.writeFileSync(RECEIPTS_FILE, JSON.stringify([], null, 2), "utf8");
+    fs.writeFileSync(
+      RECEIPTS_FILE,
+      JSON.stringify(buildInitialVerifiedReceipts(defaultCreatorAddress), null, 2),
+      "utf8"
+    );
   }
 }
 

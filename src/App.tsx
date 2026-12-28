@@ -199,10 +199,10 @@ export default function App() {
             <button
               onClick={() => setReelOpen(true)}
               className="px-3 py-2 rounded-full bg-white hover:bg-[#2563EB] hover:text-white text-[#111114] border border-black/10 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
-              title="Watch 28s Cinematic Launch Reel"
+              title="Watch 28s Interactive Walkthrough"
             >
               <Play className="w-3 h-3 fill-current" />
-              <span className="hidden md:inline">Launch Reel</span>
+              <span className="hidden md:inline">How It Works</span>
             </button>
 
             <button

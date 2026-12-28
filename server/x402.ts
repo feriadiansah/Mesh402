@@ -73,9 +73,19 @@ export function createX402DownloadMiddleware(config: X402RuntimeConfig) {
   } else {
     const facilitatorSecret = process.env.FACILITATOR_SECRET_KEY;
     if (!facilitatorSecret) {
-      throw new Error(
-        "Missing FACILITATOR_SECRET_KEY in .env. Run `npm run setup:wallets` first."
+      console.warn(
+        "[Mesh402] Missing FACILITATOR_SECRET_KEY env var. x402 settlement routes will return 503 until configured."
       );
+      return ((req: any, res: any, next: any) => {
+        if (/\/api\/assets\/[^/]+\/download/.test(req.path || "")) {
+          res.status(503).json({
+            error:
+              "Server missing FACILITATOR_SECRET_KEY environment variable. Add Stellar Testnet keys in Environment Variables.",
+          });
+          return;
+        }
+        next();
+      }) as ReturnType<typeof paymentMiddlewareFromConfig>;
     }
     const facilitatorSigner = createEd25519Signer(
       facilitatorSecret,

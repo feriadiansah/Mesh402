@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "description": "Global 3D & Digital Asset Marketplace powered by Stellar x402 micropayments — 97% instant payout to creators in 5 seconds for humans and AI agents.",
   "scripts": {
     "dev": "concurrently -n \"API,WEB\" -c \"cyan,magenta\" \"tsx watch --exclude data --exclude uploads --exclude downloads server/index.ts\" \"vite\"",
