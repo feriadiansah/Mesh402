@@ -95,6 +95,18 @@ app.get("/api/health", async (_req, res) => {
   });
 });
 
+// 1b. Live balance lookup for any connected Stellar wallet (e.g. Freighter)
+app.get("/api/balance/:address", async (req, res) => {
+  const address = String(req.params.address || "").trim();
+  if (!validateStellarDestinationAddress(address)) {
+    res.status(400).json({ error: "Invalid Stellar address" });
+    return;
+  }
+  const isPubnet = config.network === STELLAR_PUBNET_CAIP2;
+  const balances = await fetchStellarBalances(address, isPubnet);
+  res.json({ address, network: config.network, ...balances });
+});
+
 // 2. Public Marketplace Catalog
 app.get("/api/assets", (req, res) => {
   const category = typeof req.query.category === "string" ? req.query.category : "";

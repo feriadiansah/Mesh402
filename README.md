@@ -111,7 +111,7 @@ Never commit `.env` or secret keys. Copy `.env.example` or run `npm run setup:wa
 
 ## Business Model & Production Roadmap
 
-1. **Instant 3% Platform Fee (97% to Creator):** Zero credit-card overhead on Stellar allows a 3% flat fee — 10x cheaper than Web2 marketplaces while keeping high unit margins.
+1. **Instant 3% Platform Fee (97% to Creator via Soroban Splitter):** Zero credit-card overhead on Stellar allows a 3% flat fee — 10x cheaper than Web2 marketplaces while keeping high unit margins. *(On Testnet, the `exact` x402 scheme settles 100% directly to the creator's `payTo` wallet; Mainnet routes through a Soroban Splitter contract for atomic 97% / 3% distribution.)*
 2. **Mainnet USDC Settlement:** Switch `STELLAR_NETWORK=stellar:pubnet` and `PAYMENT_ASSET=USDC` to accept native Stellar USDC (`CCW67T...MI75`) via OpenZeppelin's x402 Relayer.
-3. **Passkey Smart Accounts & Local Off-Ramp:** Add Stellar Smart Account Passkey login for non-crypto buyers and regional licensed off-ramp rails so creators in Indonesia/LatAm/Africa can withdraw straight to local bank accounts in minutes.
-4. **AI Agent API Economy:** Monetize automated 3D mesh inspection, auto-retopology, and bulk scene-asset discovery per HTTP call via `x402`.
+3. **Invisible Local Currency Top-Up (SEP-24 Stellar Anchors + Passkey Smart Accounts):** Non-crypto buyers top up using their local currency (IDR via VA/QRIS, USD via Apple Pay/card, EUR via SEPA) through licensed Stellar Anchors / On-Ramp partners. Conversion to Stellar USDC happens automatically behind the scenes inside a Passkey Smart Account, and creators withdraw directly to local bank accounts via licensed Off-Ramp rails.
+4. **AI Agent API Economy & Blender/Unity Plugins:** Monetize automated 3D mesh inspection, bulk scene-asset discovery per HTTP call via `x402`, and native one-click Blender/Unity add-ons.

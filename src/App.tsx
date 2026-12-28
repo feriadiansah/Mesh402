@@ -1,4 +1,6 @@
+import { isConnected, requestAccess } from "@stellar/freighter-api";
 import {
+  ArrowRight,
   Bot,
   Box,
   ExternalLink,
@@ -19,12 +21,23 @@ import type {
   StageSettings,
 } from "./types";
 
+function shortAddr(addr?: string) {
+  if (!addr || addr.length < 12) return addr || "-";
+  return `${addr.slice(0, 5)}...${addr.slice(-4)}`;
+}
+
 export default function App() {
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [assets, setAssets] = useState<Asset3D[]>([]);
   const [activeAsset, setActiveAsset] = useState<Asset3D | null>(null);
   const [receipts, setReceipts] = useState<PurchaseReceipt[]>([]);
   const [uploadOpen, setUploadOpen] = useState(false);
+
+  // Dual Wallet Mode: "demo" (zero-friction Testnet wallet) vs "freighter" (browser extension)
+  const [walletMode, setWalletMode] = useState<"demo" | "freighter">("demo");
+  const [freighterAddress, setFreighterAddress] = useState<string>("");
+  const [freighterXlm, setFreighterXlm] = useState<string>("0.00");
+  const [walletNotice, setWalletNotice] = useState<string | null>(null);
 
   const [stageSettings, setStageSettings] = useState<StageSettings>({
     autoRotate: true,
@@ -53,7 +66,7 @@ export default function App() {
       setActiveAsset((prev) => {
         if (prev) {
           const refreshed = (aData.assets || []).find(
-            (x: Asset3D) => x.id === prev.id,
+            (x: Asset3D) => x.id === prev.id
           );
           if (refreshed) return refreshed;
         }
@@ -68,11 +81,51 @@ export default function App() {
     loadAll();
   }, [loadAll]);
 
+  async function handleConnectFreighter() {
+    setWalletNotice(null);
+    try {
+      const conn = await isConnected();
+      if (!conn.isConnected) {
+        setWalletMode("demo");
+        setWalletNotice(
+          "Freighter extension not detected — using Demo Testnet Wallet. Install at freighter.app to connect your own address."
+        );
+        return;
+      }
+      const access = await requestAccess();
+      if (access.error || !access.address) {
+        setWalletNotice(
+          "Freighter connection was cancelled — staying in Demo Testnet Mode."
+        );
+        return;
+      }
+      setFreighterAddress(access.address);
+      setWalletMode("freighter");
+      const balRes = await fetch(
+        `/api/balance/${encodeURIComponent(access.address)}`
+      );
+      if (balRes.ok) {
+        const balData = await balRes.json();
+        setFreighterXlm(balData.xlm || "0.00");
+      }
+    } catch {
+      setWalletMode("demo");
+      setWalletNotice(
+        "Could not connect Freighter — staying in Demo Testnet Mode."
+      );
+    }
+  }
+
+  const explorerBase =
+    health?.network === "stellar:pubnet"
+      ? "https://stellar.expert/explorer/public"
+      : "https://stellar.expert/explorer/testnet";
+
   return (
     <div className="min-h-screen bg-[#F5F4F0] text-[#111114]">
       {/* Minimalist Top Studio Navigation */}
       <header className="sticky top-0 z-30 bg-[#F5F4F0]/85 backdrop-blur-md border-b border-black/8">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-[#111114] text-white flex items-center justify-center shadow-sm">
               <Box className="w-5 h-5" />
@@ -92,7 +145,7 @@ export default function App() {
             </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-black/65">
+          <nav className="hidden lg:flex items-center gap-6 text-xs font-medium text-black/65">
             <a href="#stage" className="hover:text-black transition-colors">
               3D Stage
             </a>
@@ -104,11 +157,40 @@ export default function App() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-black/10 text-[11px] font-mono">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span>{health?.network || "stellar:testnet"}</span>
+          <div className="flex items-center gap-2">
+            {/* Dual Wallet Mode Switcher: Demo Mode vs Freighter */}
+            <div className="hidden sm:flex items-center p-1 rounded-full bg-white border border-black/10 text-[11px] font-mono">
+              <button
+                type="button"
+                onClick={() => {
+                  setWalletMode("demo");
+                  setWalletNotice(null);
+                }}
+                className={`px-2.5 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
+                  walletMode === "demo"
+                    ? "bg-[#111114] text-white font-semibold"
+                    : "text-black/60 hover:text-black"
+                }`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                Demo Mode
+              </button>
+              <button
+                type="button"
+                onClick={handleConnectFreighter}
+                className={`px-2.5 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
+                  walletMode === "freighter"
+                    ? "bg-[#2563EB] text-white font-semibold"
+                    : "text-black/60 hover:text-black"
+                }`}
+              >
+                <Wallet className="w-3 h-3" />
+                {walletMode === "freighter" && freighterAddress
+                  ? `${shortAddr(freighterAddress)} (${freighterXlm} XLM)`
+                  : "Freighter"}
+              </button>
             </div>
+
             <button
               onClick={() => setUploadOpen(true)}
               className="px-3.5 py-2 rounded-full bg-[#111114] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
@@ -118,6 +200,21 @@ export default function App() {
             </button>
           </div>
         </div>
+
+        {/* Helpful non-blocking notice if Freighter is not installed */}
+        {walletNotice && (
+          <div className="bg-[#121215] text-white/90 text-xs px-4 py-2 border-t border-white/10">
+            <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
+              <span className="font-mono text-[11px]">{walletNotice}</span>
+              <button
+                onClick={() => setWalletNotice(null)}
+                className="text-white/50 hover:text-white text-[11px] font-mono cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-16">
@@ -157,6 +254,9 @@ export default function App() {
               <FloatingInspector
                 asset={activeAsset}
                 health={health}
+                walletMode={walletMode}
+                freighterAddress={freighterAddress}
+                freighterXlm={freighterXlm}
                 settings={stageSettings}
                 onUpdateSettings={(patch) =>
                   setStageSettings((prev) => ({ ...prev, ...patch }))
@@ -177,7 +277,7 @@ export default function App() {
 
         {/* SECTION 3: Verified Stellar On-Chain Settlement Ledger */}
         <section id="ledger" className="space-y-5 pb-12">
-          <div className="flex items-end justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <span className="text-xs font-mono uppercase tracking-widest text-[#2563EB] font-semibold">
                 03 // ON-CHAIN VERIFICATION
@@ -188,7 +288,7 @@ export default function App() {
               </h2>
             </div>
             <span className="text-xs font-mono text-black/50">
-              Every row links to a live Stellar Testnet transaction
+              Click any wallet or Tx Hash to verify live on Stellar Expert
             </span>
           </div>
 
@@ -198,10 +298,10 @@ export default function App() {
                 No on-chain settlements recorded yet in this session.
               </p>
               <p className="text-xs text-black/50 mt-1">
-                Click <strong>Buy &amp; Unlock GLB</strong> or{" "}
-                <strong>Run Autonomous AI Agent Purchase</strong> in the
-                Floating Inspector above to settle your first live Stellar
-                Testnet x402 transaction!
+                Click <strong>Buy &amp; Download</strong> or open{" "}
+                <strong>Test as AI Agent</strong> in the Floating Inspector
+                above to settle your first live Stellar Testnet x402
+                transaction!
               </p>
             </div>
           ) : (
@@ -212,6 +312,9 @@ export default function App() {
                     <tr>
                       <th className="py-3.5 px-5">Asset</th>
                       <th className="py-3.5 px-4">Mode</th>
+                      <th className="py-3.5 px-4">
+                        Wallets (Payer → Creator)
+                      </th>
                       <th className="py-3.5 px-4">Settled</th>
                       <th className="py-3.5 px-4">Creator Net</th>
                       <th className="py-3.5 px-4">Tx Hash (Stellar Testnet)</th>
@@ -220,12 +323,12 @@ export default function App() {
                   <tbody className="divide-y divide-black/8">
                     {receipts.map((r) => (
                       <tr key={r.id} className="hover:bg-black/[0.015]">
-                        <td className="py-3.5 px-5 font-semibold">
+                        <td className="py-3.5 px-5 font-semibold whitespace-nowrap">
                           {r.assetTitle}
                         </td>
                         <td className="py-3.5 px-4">
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold whitespace-nowrap ${
                               r.mode === "ai-agent"
                                 ? "bg-emerald-500/15 text-emerald-700"
                                 : "bg-blue-500/15 text-blue-700"
@@ -239,16 +342,39 @@ export default function App() {
                             {r.mode}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 font-mono">
+                        <td className="py-3.5 px-4 font-mono text-[11px] whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5">
+                            <a
+                              href={`${explorerBase}/account/${r.payer}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              title={`Payer: ${r.payer}`}
+                              className="px-2 py-0.5 rounded bg-black/[0.04] hover:bg-blue-500/15 hover:text-[#2563EB] transition-colors"
+                            >
+                              {shortAddr(r.payer)}
+                            </a>
+                            <ArrowRight className="w-3 h-3 text-black/40" />
+                            <a
+                              href={`${explorerBase}/account/${r.payTo}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              title={`Creator: ${r.payTo}`}
+                              className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 hover:bg-emerald-500/20 transition-colors"
+                            >
+                              {shortAddr(r.payTo)}
+                            </a>
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4 font-mono whitespace-nowrap">
                           ${r.priceUsd.toFixed(2)}{" "}
                           <span className="text-black/45">
                             ({r.tokenAmount} {r.tokenSymbol})
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 font-mono text-emerald-700 font-semibold">
+                        <td className="py-3.5 px-4 font-mono text-emerald-700 font-semibold whitespace-nowrap">
                           ${r.creatorNetUsd.toFixed(3)} (97%)
                         </td>
-                        <td className="py-3.5 px-4 font-mono">
+                        <td className="py-3.5 px-4 font-mono whitespace-nowrap">
                           {r.explorerUrl ? (
                             <a
                               href={r.explorerUrl}
@@ -256,7 +382,7 @@ export default function App() {
                               rel="noreferrer"
                               className="inline-flex items-center gap-1 text-[#2563EB] hover:underline"
                             >
-                              {r.txHash.slice(0, 14)}...{r.txHash.slice(-6)}
+                              {r.txHash.slice(0, 12)}...{r.txHash.slice(-6)}
                               <ExternalLink className="w-3 h-3" />
                             </a>
                           ) : (
@@ -275,7 +401,11 @@ export default function App() {
 
       <UploadModal
         open={uploadOpen}
-        defaultCreatorAddress={health?.wallets.creator.publicKey || ""}
+        defaultCreatorAddress={
+          (walletMode === "freighter" && freighterAddress) ||
+          health?.wallets.creator.publicKey ||
+          ""
+        }
         onClose={() => setUploadOpen(false)}
         onUploaded={(newAsset) => {
           loadAll();

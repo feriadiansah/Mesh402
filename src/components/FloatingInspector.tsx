@@ -28,14 +28,25 @@ import type {
 interface FloatingInspectorProps {
   asset: Asset3D | null;
   health: HealthInfo | null;
+  walletMode: "demo" | "freighter";
+  freighterAddress: string;
+  freighterXlm: string;
   settings: StageSettings;
   onUpdateSettings: (patch: Partial<StageSettings>) => void;
   onPurchaseCompleted: () => void;
 }
 
+function shortAddr(addr?: string) {
+  if (!addr || addr.length < 12) return addr || "-";
+  return `${addr.slice(0, 5)}...${addr.slice(-4)}`;
+}
+
 export const FloatingInspector: React.FC<FloatingInspectorProps> = ({
   asset,
   health,
+  walletMode,
+  freighterAddress,
+  freighterXlm,
   settings,
   onUpdateSettings,
   onPurchaseCompleted,
@@ -413,6 +424,16 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
 
                 {result.success && (
                   <div className="pt-2 border-t border-white/10 flex flex-col gap-2">
+                    {/* Clear On-Chain Route: Payer -> Creator */}
+                    <div className="px-2.5 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-[10px] font-mono flex items-center justify-between gap-2">
+                      <span className="text-white/50">ROUTE:</span>
+                      <span className="text-white/90 truncate">
+                        {shortAddr(result.payer)} →{" "}
+                        <span className="text-emerald-300">
+                          {shortAddr(result.payTo)}
+                        </span>
+                      </span>
+                    </div>
                     {result.downloadUrl && (
                       <a
                         href={result.downloadUrl}
@@ -604,13 +625,23 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
         )}
       </div>
 
-      {/* Footer: Clearly Labeled Demo Testnet Balances */}
+      {/* Footer: Active Wallet Mode & Live Balances */}
       <div className="px-5 py-3 bg-black/40 border-t border-white/10 space-y-1">
-        <div className="text-[9px] font-mono uppercase tracking-widest text-white/35">
-          Testnet Demo Wallets (Live Balances)
+        <div className="flex items-center justify-between text-[9px] font-mono uppercase tracking-widest text-white/40">
+          <span>
+            {walletMode === "freighter" && freighterAddress
+              ? `Freighter Connected (${shortAddr(freighterAddress)})`
+              : `Demo Mode (${shortAddr(health?.wallets.buyer.publicKey)})`}
+          </span>
+          <span className="text-emerald-400">LIVE TESTNET</span>
         </div>
-        <div className="flex items-center justify-between text-[11px] font-mono text-white/60">
-          <span>Buyer: {health?.wallets.buyer.xlm || "..."} XLM</span>
+        <div className="flex items-center justify-between text-[11px] font-mono text-white/65">
+          <span>
+            Buyer:{" "}
+            {walletMode === "freighter" && freighterAddress
+              ? `${freighterXlm} XLM`
+              : `${health?.wallets.buyer.xlm || "..."} XLM`}
+          </span>
           <span>Creator: {health?.wallets.creator.xlm || "..."} XLM</span>
         </div>
       </div>

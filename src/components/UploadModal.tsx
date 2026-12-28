@@ -22,6 +22,12 @@ export const UploadModal: React.FC<UploadModalProps> = ({
   const [creatorName, setCreatorName] = useState("Indie Creator");
   const [creatorLocation, setCreatorLocation] = useState("Depok, ID");
   const [creatorAddress, setCreatorAddress] = useState(defaultCreatorAddress);
+
+  React.useEffect(() => {
+    if (defaultCreatorAddress) {
+      setCreatorAddress(defaultCreatorAddress);
+    }
+  }, [defaultCreatorAddress]);
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
