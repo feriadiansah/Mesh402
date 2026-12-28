@@ -40,13 +40,11 @@ export default function App() {
   const [walletNotice, setWalletNotice] = useState<string | null>(null);
 
   const [stageSettings, setStageSettings] = useState<StageSettings>({
-    autoRotate: true,
-    rotateSpeed: 1.0,
+    autoRotate: false,
+    rotateSpeed: 0.6,
     wireframe: false,
-    backdrop: "studio-light",
-    exposure: 1.08,
-    bloomStrength: 0.35,
-    pbrDetail: true,
+    backdrop: "warm-sand",
+    exposure: 1.0,
     resetNonce: 0,
   });
 

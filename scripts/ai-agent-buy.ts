@@ -17,7 +17,7 @@ function parseArg(flag: string, fallback: string): string {
 }
 
 async function main() {
-  const query = parseArg("--query", "satellite");
+  const query = parseArg("--query", "camera");
   const maxBudgetUsd = Number(parseArg("--max-budget", "0.25"));
   const buyerSecret = process.env.BUYER_SECRET_KEY;
 

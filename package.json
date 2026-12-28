@@ -11,6 +11,7 @@
     "build": "vite build && tsc -p tsconfig.server.json",
     "start": "node dist-server/index.js",
     "setup:wallets": "tsx scripts/setup-wallets.ts",
+    "fetch:models": "tsx scripts/fetch-realistic-models.ts",
     "generate:models": "tsx scripts/generate-models.ts",
     "agent": "tsx scripts/ai-agent-buy.ts",
     "test:x402": "tsx scripts/test-x402.ts"

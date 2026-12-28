@@ -105,9 +105,7 @@ export interface StageSettings {
   autoRotate: boolean;
   rotateSpeed: number;
   wireframe: boolean;
-  backdrop: "studio-light" | "warm-sand" | "obsidian";
+  backdrop: "warm-sand" | "obsidian";
   exposure: number;
-  bloomStrength: number;
-  pbrDetail: boolean;
   resetNonce: number;
 }

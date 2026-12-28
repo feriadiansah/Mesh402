@@ -469,10 +469,9 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
               <label className="text-[11px] font-mono uppercase tracking-wider text-white/45 block mb-2">
                 Studio Backdrop
               </label>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-2 gap-2">
                 {(
                   [
-                    { id: "studio-light", label: "Studio" },
                     { id: "warm-sand", label: "Sand" },
                     { id: "obsidian", label: "Obsidian" },
                   ] as const
@@ -495,26 +494,6 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
             <div className="space-y-3.5 pt-1">
               <div>
                 <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-white/75">Spin Speed</span>
-                  <span className="font-mono text-blue-300">
-                    {settings.rotateSpeed.toFixed(1)}x
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={3}
-                  step={0.1}
-                  value={settings.rotateSpeed}
-                  onChange={(e) =>
-                    onUpdateSettings({ rotateSpeed: Number(e.target.value) })
-                  }
-                  className="w-full inspector-slider"
-                />
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs mb-1.5">
                   <span className="text-white/75">Studio Exposure</span>
                   <span className="font-mono text-blue-300">
                     {settings.exposure.toFixed(2)}
@@ -523,7 +502,7 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
                 <input
                   type="range"
                   min={0.6}
-                  max={1.8}
+                  max={1.6}
                   step={0.05}
                   value={settings.exposure}
                   onChange={(e) =>
@@ -533,42 +512,30 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
                 />
               </div>
 
-              <div>
-                <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-white/75">Cinematic Bloom</span>
-                  <span className="font-mono text-blue-300">
-                    {settings.bloomStrength.toFixed(2)}
-                  </span>
+              {settings.autoRotate && (
+                <div>
+                  <div className="flex justify-between text-xs mb-1.5">
+                    <span className="text-white/75">Turntable Speed</span>
+                    <span className="font-mono text-blue-300">
+                      {settings.rotateSpeed.toFixed(1)}x
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0.2}
+                    max={2.0}
+                    step={0.1}
+                    value={settings.rotateSpeed}
+                    onChange={(e) =>
+                      onUpdateSettings({ rotateSpeed: Number(e.target.value) })
+                    }
+                    className="w-full inspector-slider"
+                  />
                 </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={1.1}
-                  step={0.05}
-                  value={settings.bloomStrength}
-                  onChange={(e) =>
-                    onUpdateSettings({ bloomStrength: Number(e.target.value) })
-                  }
-                  className="w-full inspector-slider"
-                />
-              </div>
+              )}
             </div>
 
             <div className="space-y-2.5 pt-1">
-              <label className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/10 cursor-pointer">
-                <span className="text-xs text-white/80">
-                  PBR Micro-Surface Detail
-                </span>
-                <input
-                  type="checkbox"
-                  checked={settings.pbrDetail}
-                  onChange={(e) =>
-                    onUpdateSettings({ pbrDetail: e.target.checked })
-                  }
-                  className="accent-blue-500 w-4 h-4"
-                />
-              </label>
-
               <label className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/10 cursor-pointer">
                 <span className="text-xs text-white/80">
                   Auto-Rotate Turntable
@@ -601,13 +568,11 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
             <button
               onClick={() =>
                 onUpdateSettings({
-                  autoRotate: true,
-                  rotateSpeed: 1.0,
+                  autoRotate: false,
+                  rotateSpeed: 0.6,
                   wireframe: false,
-                  exposure: 1.08,
-                  bloomStrength: 0.35,
-                  pbrDetail: true,
-                  backdrop: "studio-light",
+                  exposure: 1.0,
+                  backdrop: "warm-sand",
                   resetNonce: settings.resetNonce + 1,
                 })
               }
