@@ -532,9 +532,43 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
                   className="w-full inspector-slider"
                 />
               </div>
+
+              <div>
+                <div className="flex justify-between text-xs mb-1.5">
+                  <span className="text-white/75">Cinematic Bloom</span>
+                  <span className="font-mono text-blue-300">
+                    {settings.bloomStrength.toFixed(2)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={1.1}
+                  step={0.05}
+                  value={settings.bloomStrength}
+                  onChange={(e) =>
+                    onUpdateSettings({ bloomStrength: Number(e.target.value) })
+                  }
+                  className="w-full inspector-slider"
+                />
+              </div>
             </div>
 
             <div className="space-y-2.5 pt-1">
+              <label className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/10 cursor-pointer">
+                <span className="text-xs text-white/80">
+                  PBR Micro-Surface Detail
+                </span>
+                <input
+                  type="checkbox"
+                  checked={settings.pbrDetail}
+                  onChange={(e) =>
+                    onUpdateSettings({ pbrDetail: e.target.checked })
+                  }
+                  className="accent-blue-500 w-4 h-4"
+                />
+              </label>
+
               <label className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/10 cursor-pointer">
                 <span className="text-xs text-white/80">
                   Auto-Rotate Turntable
@@ -570,7 +604,9 @@ npm run agent -- --query "${asset.title.split(" ")[0].toLowerCase()}" --max-budg
                   autoRotate: true,
                   rotateSpeed: 1.0,
                   wireframe: false,
-                  exposure: 1.1,
+                  exposure: 1.08,
+                  bloomStrength: 0.35,
+                  pbrDetail: true,
                   backdrop: "studio-light",
                   resetNonce: settings.resetNonce + 1,
                 })

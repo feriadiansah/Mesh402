@@ -107,5 +107,7 @@ export interface StageSettings {
   wireframe: boolean;
   backdrop: "studio-light" | "warm-sand" | "obsidian";
   exposure: number;
+  bloomStrength: number;
+  pbrDetail: boolean;
   resetNonce: number;
 }

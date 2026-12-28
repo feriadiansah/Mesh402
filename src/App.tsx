@@ -44,7 +44,9 @@ export default function App() {
     rotateSpeed: 1.0,
     wireframe: false,
     backdrop: "studio-light",
-    exposure: 1.1,
+    exposure: 1.08,
+    bloomStrength: 0.35,
+    pbrDetail: true,
     resetNonce: 0,
   });
 
